@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripCard } from '../trip-card/trip-card';
+import { AuthenticationService } from '../services/authentication';
 
 import { TripDataService } from '../services/trip-data';
 import { Trip } from '../models/trip';
@@ -18,12 +19,20 @@ export class TripListing implements OnInit {
   trips: Trip[] = [];
   message: string = '';
 
-  constructor(private tripDataService: TripDataService, private router: Router) {
+  constructor(
+    private tripDataService: TripDataService,
+    private router: Router,
+    private authenticationService: AuthenticationService
+  ) {
     console.log('trip-listing constructor');
   }
 
-  public addTrip(): void{
+  public addTrip(): void {
     this.router.navigate(['add-trip']);
+  }
+
+  public isLoggedIn(): boolean {
+    return this.authenticationService.isLoggedIn();
   }
 
   private getStuff(): void {
@@ -31,11 +40,13 @@ export class TripListing implements OnInit {
       .subscribe({
         next: (value: Trip[]) => {
           this.trips = value;
+
           if (value.length > 0) {
             this.message = 'There are ' + value.length + ' trips available.';
           } else {
             this.message = 'There were no trips retrieved from the database';
           }
+
           console.log(this.message);
           console.log(this.trips);
         },
